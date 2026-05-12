@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -9,7 +8,15 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: posts
+  - name: users
+  - name: dm
+  - name: groups
+  - name: notifications
+  - name: stories
+  - name: badges
+  - name: servers
+
 paths:
   /healthz:
     get:
@@ -24,13 +31,1288 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Feed / Posts ──────────────────────────────────────────────────────
+  /feed:
+    get:
+      operationId: getHomeFeed
+      tags: [posts]
+      summary: Get home feed
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Post"
+
+  /posts:
+    post:
+      operationId: createPost
+      tags: [posts]
+      summary: Create a post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /posts/saved:
+    get:
+      operationId: getSavedPosts
+      tags: [posts]
+      summary: Get saved posts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Post"
+
+  /posts/{postId}:
+    get:
+      operationId: getPost
+      tags: [posts]
+      summary: Get a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+    delete:
+      operationId: deletePost
+      tags: [posts]
+      summary: Delete a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /posts/{postId}/like:
+    post:
+      operationId: likePost
+      tags: [posts]
+      summary: Like a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /posts/{postId}/unlike:
+    post:
+      operationId: unlikePost
+      tags: [posts]
+      summary: Unlike a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /posts/{postId}/save:
+    post:
+      operationId: savePost
+      tags: [posts]
+      summary: Save a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /posts/{postId}/unsave:
+    post:
+      operationId: unsavePost
+      tags: [posts]
+      summary: Unsave a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /posts/{postId}/comments:
+    get:
+      operationId: getPostComments
+      tags: [posts]
+      summary: Get comments on a post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comments:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createComment
+      tags: [posts]
+      summary: Add a comment
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  # ── Users ────────────────────────────────────────────────────────────
+  /users/me:
+    get:
+      operationId: getMyProfile
+      tags: [users]
+      summary: Get my profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateMyProfile
+      tags: [users]
+      summary: Update my profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{userId}:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get a user's profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{userId}/posts:
+    get:
+      operationId: getUserPosts
+      tags: [users]
+      summary: Get a user's posts
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Post"
+
+  /users/{userId}/badges:
+    get:
+      operationId: getUserBadges
+      tags: [users]
+      summary: Get a user's badges
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  badges:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Badge"
+
+  /users/{userId}/follow:
+    post:
+      operationId: followUser
+      tags: [users]
+      summary: Follow a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /users/{userId}/unfollow:
+    post:
+      operationId: unfollowUser
+      tags: [users]
+      summary: Unfollow a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  # ── DMs ──────────────────────────────────────────────────────────────
+  /dm/conversations:
+    get:
+      operationId: listConversations
+      tags: [dm]
+      summary: List my conversations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: startConversation
+      tags: [dm]
+      summary: Start or find a DM conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartConversationInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /dm/conversations/{id}/messages:
+    get:
+      operationId: getDmMessages
+      tags: [dm]
+      summary: Get messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendDmMessage
+      tags: [dm]
+      summary: Send a DM
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /dm/conversations/{id}/typing:
+    post:
+      operationId: sendTypingIndicator
+      tags: [dm]
+      summary: Send typing indicator in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  # ── Groups ────────────────────────────────────────────────────────────
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [groups]
+      summary: List my groups
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Group"
+    post:
+      operationId: createGroup
+      tags: [groups]
+      summary: Create a group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+
+  /groups/{id}/messages:
+    get:
+      operationId: getGroupMessages
+      tags: [groups]
+      summary: Get group messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendGroupMessage
+      tags: [groups]
+      summary: Send a group message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # ── Notifications ─────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Get notifications
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+
+  # ── Stories ───────────────────────────────────────────────────────────
+  /stories:
+    get:
+      operationId: listStories
+      tags: [stories]
+      summary: Get story groups
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/StoryGroup"
+    post:
+      operationId: createStory
+      tags: [stories]
+      summary: Create a story
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  /stories/{storyId}/view:
+    post:
+      operationId: viewStory
+      tags: [stories]
+      summary: Mark a story as viewed
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  # ── Badges ────────────────────────────────────────────────────────────
+  /badges:
+    get:
+      operationId: getBadges
+      tags: [badges]
+      summary: Get all badges (with ownership)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  badges:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Badge"
+
+  # ── Servers ───────────────────────────────────────────────────────────
+  /servers:
+    get:
+      operationId: listServers
+      tags: [servers]
+      summary: List public servers
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servers:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Server"
+    post:
+      operationId: createServer
+      tags: [servers]
+      summary: Create a server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+
+  /servers/me:
+    get:
+      operationId: getMyServers
+      tags: [servers]
+      summary: Get servers I'm a member of
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servers:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Server"
+
+  /servers/{serverId}:
+    get:
+      operationId: getServer
+      tags: [servers]
+      summary: Get a server by ID
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+
+  /servers/{serverId}/join:
+    post:
+      operationId: joinServer
+      tags: [servers]
+      summary: Join a server
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /servers/{serverId}/leave:
+    post:
+      operationId: leaveServer
+      tags: [servers]
+      summary: Leave a server
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /servers/{serverId}/channels:
+    get:
+      operationId: getServerChannels
+      tags: [servers]
+      summary: Get channels in a server
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  channels:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Channel"
+    post:
+      operationId: createChannel
+      tags: [servers]
+      summary: Create a channel in a server
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChannelInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+
+  /servers/{serverId}/channels/{channelId}/messages:
+    get:
+      operationId: getChannelMessages
+      tags: [servers]
+      summary: Get messages in a channel
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendChannelMessage
+      tags: [servers]
+      summary: Send a message in a channel
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+
+    # ── User ──────────────────────────────────────────────────────────
+    UserProfile:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        username:
+          type: ["string", "null"]
+        displayName:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+        bannerUrl:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        isAdmin:
+          type: boolean
+        rizzScore:
+          type: integer
+        followerCount:
+          type: integer
+        followingCount:
+          type: integer
+        postCount:
+          type: integer
+        interests:
+          type: array
+          items:
+            type: string
+        onboardingCompleted:
+          type: boolean
+        isFollowing:
+          type: boolean
+        isFollowingBack:
+          type: boolean
+        isBlocked:
+          type: boolean
+        customStatus:
+          type: ["string", "null"]
+        dnd:
+          type: boolean
+        topBadge:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Badge"
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        bannerUrl:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+
+    UserSummary:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        username:
+          type: ["string", "null"]
+        displayName:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+
+    # ── Post ──────────────────────────────────────────────────────────
+    Post:
+      type: object
+      required: [id, authorId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        authorId:
+          type: string
+        content:
+          type: string
+        mediaUrl:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        likeCount:
+          type: integer
+        commentCount:
+          type: integer
+        isLiked:
+          type: boolean
+        isSaved:
+          type: boolean
+        createdAt:
+          type: string
+        author:
+          $ref: "#/components/schemas/UserSummary"
+
+    PostInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+        mediaUrl:
+          type: string
+        imageUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    # ── Comment ───────────────────────────────────────────────────────
+    Comment:
+      type: object
+      required: [id, postId, authorId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        postId:
+          type: integer
+        authorId:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+        author:
+          $ref: "#/components/schemas/UserSummary"
+
+    CommentInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    # ── Conversation / DM ─────────────────────────────────────────────
+    Conversation:
+      type: object
+      required: [id, createdAt]
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserSummary"
+        lastMessage:
+          type: ["object", "null"]
+          properties:
+            content:
+              type: string
+            createdAt:
+              type: string
+            senderId:
+              type: string
+
+    StartConversationInput:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: string
+
+    Message:
+      type: object
+      required: [id, content, senderId, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: ["integer", "null"]
+        groupId:
+          type: ["integer", "null"]
+        content:
+          type: string
+        senderId:
+          type: string
+        mediaUrl:
+          type: ["string", "null"]
+        replyToId:
+          type: ["integer", "null"]
+        isDeleted:
+          type: boolean
+        createdAt:
+          type: string
+        sender:
+          $ref: "#/components/schemas/UserSummary"
+        reactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageReaction"
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+        mediaUrl:
+          type: string
+        replyToId:
+          type: integer
+
+    MessageReaction:
+      type: object
+      properties:
+        emoji:
+          type: string
+        count:
+          type: integer
+        hasReacted:
+          type: boolean
+        users:
+          type: array
+          items:
+            type: string
+
+    # ── Group ─────────────────────────────────────────────────────────
+    Group:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ownerId:
+          type: string
+        iconUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    GroupInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    # ── Notification ──────────────────────────────────────────────────
+    Notification:
+      type: object
+      required: [id, userId, type, message, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        actorId:
+          type: ["string", "null"]
+        type:
+          type: string
+        postId:
+          type: ["integer", "null"]
+        message:
+          type: string
+        isRead:
+          type: boolean
+        actor:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/UserSummary"
+        createdAt:
+          type: string
+
+    # ── Story ─────────────────────────────────────────────────────────
+    Story:
+      type: object
+      required: [id, authorId, mediaUrl, type, createdAt, expiresAt]
+      properties:
+        id:
+          type: integer
+        authorId:
+          type: string
+        mediaUrl:
+          type: string
+        type:
+          type: string
+        caption:
+          type: ["string", "null"]
+        textOverlay:
+          type: ["object", "null"]
+        viewCount:
+          type: integer
+        viewed:
+          type: boolean
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+        author:
+          $ref: "#/components/schemas/UserSummary"
+
+    StoryGroup:
+      type: object
+      required: [user, stories, hasUnviewed]
+      properties:
+        user:
+          $ref: "#/components/schemas/UserSummary"
+        stories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Story"
+        hasUnviewed:
+          type: boolean
+
+    StoryInput:
+      type: object
+      required: [mediaUrl, type]
+      properties:
+        mediaUrl:
+          type: string
+        type:
+          type: string
+        caption:
+          type: string
+        textOverlay:
+          type: object
+
+    # ── Badge ─────────────────────────────────────────────────────────
+    Badge:
+      type: object
+      required: [id, name, icon]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        icon:
+          type: string
+        rarity:
+          type: string
+        owned:
+          type: boolean
+        earnedAt:
+          type: ["string", "null"]
+
+    # ── Server ────────────────────────────────────────────────────────
+    Server:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        iconUrl:
+          type: ["string", "null"]
+        ownerId:
+          type: string
+        memberCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    ServerInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        iconUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    # ── Channel ───────────────────────────────────────────────────────
+    Channel:
+      type: object
+      required: [id, name, type]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+
+    ChannelInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        type:
+          type: string

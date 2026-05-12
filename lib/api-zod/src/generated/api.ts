@@ -14,3 +14,915 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get home feed
+ */
+export const GetHomeFeedResponse = zod.object({
+  posts: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        authorId: zod.string(),
+        content: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        tags: zod.array(zod.string()).optional(),
+        likeCount: zod.number().optional(),
+        commentCount: zod.number().optional(),
+        isLiked: zod.boolean().optional(),
+        isSaved: zod.boolean().optional(),
+        createdAt: zod.string(),
+        author: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Create a post
+ */
+export const CreatePostBody = zod.object({
+  content: zod.string(),
+  mediaUrl: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  tags: zod.array(zod.string()).optional(),
+});
+
+/**
+ * @summary Get saved posts
+ */
+export const GetSavedPostsResponse = zod.object({
+  posts: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        authorId: zod.string(),
+        content: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        tags: zod.array(zod.string()).optional(),
+        likeCount: zod.number().optional(),
+        commentCount: zod.number().optional(),
+        isLiked: zod.boolean().optional(),
+        isSaved: zod.boolean().optional(),
+        createdAt: zod.string(),
+        author: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get a post
+ */
+export const GetPostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const GetPostResponse = zod.object({
+  id: zod.number(),
+  authorId: zod.string(),
+  content: zod.string(),
+  mediaUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()).optional(),
+  likeCount: zod.number().optional(),
+  commentCount: zod.number().optional(),
+  isLiked: zod.boolean().optional(),
+  isSaved: zod.boolean().optional(),
+  createdAt: zod.string(),
+  author: zod
+    .object({
+      id: zod.string(),
+      username: zod.string().nullish(),
+      displayName: zod.string().nullish(),
+      avatarUrl: zod.string().nullish(),
+      isVerified: zod.boolean().optional(),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Delete a post
+ */
+export const DeletePostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const DeletePostResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Like a post
+ */
+export const LikePostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const LikePostResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Unlike a post
+ */
+export const UnlikePostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const UnlikePostResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Save a post
+ */
+export const SavePostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const SavePostResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Unsave a post
+ */
+export const UnsavePostParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const UnsavePostResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get comments on a post
+ */
+export const GetPostCommentsParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const GetPostCommentsResponse = zod.object({
+  comments: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        postId: zod.number(),
+        authorId: zod.string(),
+        content: zod.string(),
+        createdAt: zod.string(),
+        author: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Add a comment
+ */
+export const CreateCommentParams = zod.object({
+  postId: zod.coerce.number(),
+});
+
+export const CreateCommentBody = zod.object({
+  content: zod.string(),
+});
+
+/**
+ * @summary Get my profile
+ */
+export const GetMyProfileResponse = zod.object({
+  id: zod.string(),
+  username: zod.string().nullish(),
+  displayName: zod.string().nullish(),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  email: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  profileImageUrl: zod.string().nullish(),
+  bannerUrl: zod.string().nullish(),
+  isVerified: zod.boolean().optional(),
+  isAdmin: zod.boolean().optional(),
+  rizzScore: zod.number().optional(),
+  followerCount: zod.number().optional(),
+  followingCount: zod.number().optional(),
+  postCount: zod.number().optional(),
+  interests: zod.array(zod.string()).optional(),
+  onboardingCompleted: zod.boolean().optional(),
+  isFollowing: zod.boolean().optional(),
+  isFollowingBack: zod.boolean().optional(),
+  isBlocked: zod.boolean().optional(),
+  customStatus: zod.string().nullish(),
+  dnd: zod.boolean().optional(),
+  topBadge: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      icon: zod.string(),
+      rarity: zod.string().optional(),
+      owned: zod.boolean().optional(),
+      earnedAt: zod.string().nullish(),
+    })
+    .nullish(),
+});
+
+/**
+ * @summary Update my profile
+ */
+export const UpdateMyProfileBody = zod.object({
+  displayName: zod.string().optional(),
+  bio: zod.string().optional(),
+  avatarUrl: zod.string().optional(),
+  bannerUrl: zod.string().optional(),
+  interests: zod.array(zod.string()).optional(),
+});
+
+export const UpdateMyProfileResponse = zod.object({
+  id: zod.string(),
+  username: zod.string().nullish(),
+  displayName: zod.string().nullish(),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  email: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  profileImageUrl: zod.string().nullish(),
+  bannerUrl: zod.string().nullish(),
+  isVerified: zod.boolean().optional(),
+  isAdmin: zod.boolean().optional(),
+  rizzScore: zod.number().optional(),
+  followerCount: zod.number().optional(),
+  followingCount: zod.number().optional(),
+  postCount: zod.number().optional(),
+  interests: zod.array(zod.string()).optional(),
+  onboardingCompleted: zod.boolean().optional(),
+  isFollowing: zod.boolean().optional(),
+  isFollowingBack: zod.boolean().optional(),
+  isBlocked: zod.boolean().optional(),
+  customStatus: zod.string().nullish(),
+  dnd: zod.boolean().optional(),
+  topBadge: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      icon: zod.string(),
+      rarity: zod.string().optional(),
+      owned: zod.boolean().optional(),
+      earnedAt: zod.string().nullish(),
+    })
+    .nullish(),
+});
+
+/**
+ * @summary Get a user's profile
+ */
+export const GetUserProfileParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+export const GetUserProfileResponse = zod.object({
+  id: zod.string(),
+  username: zod.string().nullish(),
+  displayName: zod.string().nullish(),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  email: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  profileImageUrl: zod.string().nullish(),
+  bannerUrl: zod.string().nullish(),
+  isVerified: zod.boolean().optional(),
+  isAdmin: zod.boolean().optional(),
+  rizzScore: zod.number().optional(),
+  followerCount: zod.number().optional(),
+  followingCount: zod.number().optional(),
+  postCount: zod.number().optional(),
+  interests: zod.array(zod.string()).optional(),
+  onboardingCompleted: zod.boolean().optional(),
+  isFollowing: zod.boolean().optional(),
+  isFollowingBack: zod.boolean().optional(),
+  isBlocked: zod.boolean().optional(),
+  customStatus: zod.string().nullish(),
+  dnd: zod.boolean().optional(),
+  topBadge: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      icon: zod.string(),
+      rarity: zod.string().optional(),
+      owned: zod.boolean().optional(),
+      earnedAt: zod.string().nullish(),
+    })
+    .nullish(),
+});
+
+/**
+ * @summary Get a user's posts
+ */
+export const GetUserPostsParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+export const GetUserPostsResponse = zod.object({
+  posts: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        authorId: zod.string(),
+        content: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        tags: zod.array(zod.string()).optional(),
+        likeCount: zod.number().optional(),
+        commentCount: zod.number().optional(),
+        isLiked: zod.boolean().optional(),
+        isSaved: zod.boolean().optional(),
+        createdAt: zod.string(),
+        author: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get a user's badges
+ */
+export const GetUserBadgesParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+export const GetUserBadgesResponse = zod.object({
+  badges: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        description: zod.string().nullish(),
+        icon: zod.string(),
+        rarity: zod.string().optional(),
+        owned: zod.boolean().optional(),
+        earnedAt: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Follow a user
+ */
+export const FollowUserParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+export const FollowUserResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Unfollow a user
+ */
+export const UnfollowUserParams = zod.object({
+  userId: zod.coerce.string(),
+});
+
+export const UnfollowUserResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary List my conversations
+ */
+export const ListConversationsResponse = zod.object({
+  conversations: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        createdAt: zod.string(),
+        participants: zod
+          .array(
+            zod.object({
+              id: zod.string(),
+              username: zod.string().nullish(),
+              displayName: zod.string().nullish(),
+              avatarUrl: zod.string().nullish(),
+              isVerified: zod.boolean().optional(),
+            }),
+          )
+          .optional(),
+        lastMessage: zod
+          .object({
+            content: zod.string().optional(),
+            createdAt: zod.string().optional(),
+            senderId: zod.string().optional(),
+          })
+          .nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Start or find a DM conversation
+ */
+export const StartConversationBody = zod.object({
+  userId: zod.string(),
+});
+
+export const StartConversationResponse = zod.object({
+  id: zod.number(),
+  createdAt: zod.string(),
+  participants: zod
+    .array(
+      zod.object({
+        id: zod.string(),
+        username: zod.string().nullish(),
+        displayName: zod.string().nullish(),
+        avatarUrl: zod.string().nullish(),
+        isVerified: zod.boolean().optional(),
+      }),
+    )
+    .optional(),
+  lastMessage: zod
+    .object({
+      content: zod.string().optional(),
+      createdAt: zod.string().optional(),
+      senderId: zod.string().optional(),
+    })
+    .nullish(),
+});
+
+/**
+ * @summary Get messages in a conversation
+ */
+export const GetDmMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetDmMessagesResponse = zod.object({
+  messages: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        conversationId: zod.number().nullish(),
+        groupId: zod.number().nullish(),
+        content: zod.string(),
+        senderId: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        replyToId: zod.number().nullish(),
+        isDeleted: zod.boolean().optional(),
+        createdAt: zod.string(),
+        sender: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+        reactions: zod
+          .array(
+            zod.object({
+              emoji: zod.string().optional(),
+              count: zod.number().optional(),
+              hasReacted: zod.boolean().optional(),
+              users: zod.array(zod.string()).optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Send a DM
+ */
+export const SendDmMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendDmMessageBody = zod.object({
+  content: zod.string(),
+  mediaUrl: zod.string().optional(),
+  replyToId: zod.number().optional(),
+});
+
+/**
+ * @summary Send typing indicator in a conversation
+ */
+export const SendTypingIndicatorParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendTypingIndicatorResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary List my groups
+ */
+export const ListGroupsResponse = zod.object({
+  groups: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        ownerId: zod.string().optional(),
+        iconUrl: zod.string().nullish(),
+        createdAt: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Create a group
+ */
+export const CreateGroupBody = zod.object({
+  name: zod.string(),
+});
+
+/**
+ * @summary Get group messages
+ */
+export const GetGroupMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetGroupMessagesResponse = zod.object({
+  messages: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        conversationId: zod.number().nullish(),
+        groupId: zod.number().nullish(),
+        content: zod.string(),
+        senderId: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        replyToId: zod.number().nullish(),
+        isDeleted: zod.boolean().optional(),
+        createdAt: zod.string(),
+        sender: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+        reactions: zod
+          .array(
+            zod.object({
+              emoji: zod.string().optional(),
+              count: zod.number().optional(),
+              hasReacted: zod.boolean().optional(),
+              users: zod.array(zod.string()).optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Send a group message
+ */
+export const SendGroupMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendGroupMessageBody = zod.object({
+  content: zod.string(),
+  mediaUrl: zod.string().optional(),
+  replyToId: zod.number().optional(),
+});
+
+/**
+ * @summary Get notifications
+ */
+export const ListNotificationsResponse = zod.object({
+  notifications: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        userId: zod.string(),
+        actorId: zod.string().nullish(),
+        type: zod.string(),
+        postId: zod.number().nullish(),
+        message: zod.string(),
+        isRead: zod.boolean().optional(),
+        actor: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .nullish(),
+        createdAt: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get story groups
+ */
+export const ListStoriesResponse = zod.object({
+  groups: zod
+    .array(
+      zod.object({
+        user: zod.object({
+          id: zod.string(),
+          username: zod.string().nullish(),
+          displayName: zod.string().nullish(),
+          avatarUrl: zod.string().nullish(),
+          isVerified: zod.boolean().optional(),
+        }),
+        stories: zod.array(
+          zod.object({
+            id: zod.number(),
+            authorId: zod.string(),
+            mediaUrl: zod.string(),
+            type: zod.string(),
+            caption: zod.string().nullish(),
+            textOverlay: zod.object({}).passthrough().nullish(),
+            viewCount: zod.number().optional(),
+            viewed: zod.boolean().optional(),
+            createdAt: zod.string(),
+            expiresAt: zod.string(),
+            author: zod
+              .object({
+                id: zod.string(),
+                username: zod.string().nullish(),
+                displayName: zod.string().nullish(),
+                avatarUrl: zod.string().nullish(),
+                isVerified: zod.boolean().optional(),
+              })
+              .optional(),
+          }),
+        ),
+        hasUnviewed: zod.boolean(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Create a story
+ */
+export const CreateStoryBody = zod.object({
+  mediaUrl: zod.string(),
+  type: zod.string(),
+  caption: zod.string().optional(),
+  textOverlay: zod.object({}).passthrough().optional(),
+});
+
+/**
+ * @summary Mark a story as viewed
+ */
+export const ViewStoryParams = zod.object({
+  storyId: zod.coerce.number(),
+});
+
+export const ViewStoryResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get all badges (with ownership)
+ */
+export const GetBadgesResponse = zod.object({
+  badges: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        description: zod.string().nullish(),
+        icon: zod.string(),
+        rarity: zod.string().optional(),
+        owned: zod.boolean().optional(),
+        earnedAt: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary List public servers
+ */
+export const ListServersResponse = zod.object({
+  servers: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        description: zod.string().nullish(),
+        iconUrl: zod.string().nullish(),
+        ownerId: zod.string().optional(),
+        memberCount: zod.number().optional(),
+        tags: zod.array(zod.string()).optional(),
+        createdAt: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Create a server
+ */
+export const CreateServerBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+  iconUrl: zod.string().optional(),
+  tags: zod.array(zod.string()).optional(),
+});
+
+/**
+ * @summary Get servers I'm a member of
+ */
+export const GetMyServersResponse = zod.object({
+  servers: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        description: zod.string().nullish(),
+        iconUrl: zod.string().nullish(),
+        ownerId: zod.string().optional(),
+        memberCount: zod.number().optional(),
+        tags: zod.array(zod.string()).optional(),
+        createdAt: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get a server by ID
+ */
+export const GetServerParams = zod.object({
+  serverId: zod.coerce.number(),
+});
+
+export const GetServerResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  iconUrl: zod.string().nullish(),
+  ownerId: zod.string().optional(),
+  memberCount: zod.number().optional(),
+  tags: zod.array(zod.string()).optional(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Join a server
+ */
+export const JoinServerParams = zod.object({
+  serverId: zod.coerce.number(),
+});
+
+export const JoinServerResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Leave a server
+ */
+export const LeaveServerParams = zod.object({
+  serverId: zod.coerce.number(),
+});
+
+export const LeaveServerResponse = zod.object({
+  ok: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get channels in a server
+ */
+export const GetServerChannelsParams = zod.object({
+  serverId: zod.coerce.number(),
+});
+
+export const GetServerChannelsResponse = zod.object({
+  channels: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        type: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Create a channel in a server
+ */
+export const CreateChannelParams = zod.object({
+  serverId: zod.coerce.number(),
+});
+
+export const CreateChannelBody = zod.object({
+  name: zod.string(),
+  type: zod.string().optional(),
+});
+
+/**
+ * @summary Get messages in a channel
+ */
+export const GetChannelMessagesParams = zod.object({
+  serverId: zod.coerce.number(),
+  channelId: zod.coerce.number(),
+});
+
+export const GetChannelMessagesResponse = zod.object({
+  messages: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        conversationId: zod.number().nullish(),
+        groupId: zod.number().nullish(),
+        content: zod.string(),
+        senderId: zod.string(),
+        mediaUrl: zod.string().nullish(),
+        replyToId: zod.number().nullish(),
+        isDeleted: zod.boolean().optional(),
+        createdAt: zod.string(),
+        sender: zod
+          .object({
+            id: zod.string(),
+            username: zod.string().nullish(),
+            displayName: zod.string().nullish(),
+            avatarUrl: zod.string().nullish(),
+            isVerified: zod.boolean().optional(),
+          })
+          .optional(),
+        reactions: zod
+          .array(
+            zod.object({
+              emoji: zod.string().optional(),
+              count: zod.number().optional(),
+              hasReacted: zod.boolean().optional(),
+              users: zod.array(zod.string()).optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Send a message in a channel
+ */
+export const SendChannelMessageParams = zod.object({
+  serverId: zod.coerce.number(),
+  channelId: zod.coerce.number(),
+});
+
+export const SendChannelMessageBody = zod.object({
+  content: zod.string(),
+  mediaUrl: zod.string().optional(),
+  replyToId: zod.number().optional(),
+});

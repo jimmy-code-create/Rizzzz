@@ -8,3 +8,320 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface OkResponse {
+  ok?: boolean;
+}
+
+export interface Badge {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  icon: string;
+  rarity?: string;
+  owned?: boolean;
+  /** @nullable */
+  earnedAt?: string | null;
+}
+
+export interface UserProfile {
+  id: string;
+  /** @nullable */
+  username?: string | null;
+  /** @nullable */
+  displayName?: string | null;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  profileImageUrl?: string | null;
+  /** @nullable */
+  bannerUrl?: string | null;
+  isVerified?: boolean;
+  isAdmin?: boolean;
+  rizzScore?: number;
+  followerCount?: number;
+  followingCount?: number;
+  postCount?: number;
+  interests?: string[];
+  onboardingCompleted?: boolean;
+  isFollowing?: boolean;
+  isFollowingBack?: boolean;
+  isBlocked?: boolean;
+  /** @nullable */
+  customStatus?: string | null;
+  dnd?: boolean;
+  topBadge?: Badge | null;
+}
+
+export interface UserProfileUpdate {
+  displayName?: string;
+  bio?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  interests?: string[];
+}
+
+export interface UserSummary {
+  id: string;
+  /** @nullable */
+  username?: string | null;
+  /** @nullable */
+  displayName?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  isVerified?: boolean;
+}
+
+export interface Post {
+  id: number;
+  authorId: string;
+  content: string;
+  /** @nullable */
+  mediaUrl?: string | null;
+  tags?: string[];
+  likeCount?: number;
+  commentCount?: number;
+  isLiked?: boolean;
+  isSaved?: boolean;
+  createdAt: string;
+  author?: UserSummary;
+}
+
+export interface PostInput {
+  content: string;
+  mediaUrl?: string;
+  imageUrl?: string;
+  tags?: string[];
+}
+
+export interface Comment {
+  id: number;
+  postId: number;
+  authorId: string;
+  content: string;
+  createdAt: string;
+  author?: UserSummary;
+}
+
+export interface CommentInput {
+  content: string;
+}
+
+/**
+ * @nullable
+ */
+export type ConversationLastMessage = {
+  content?: string;
+  createdAt?: string;
+  senderId?: string;
+} | null;
+
+export interface Conversation {
+  id: number;
+  createdAt: string;
+  participants?: UserSummary[];
+  /** @nullable */
+  lastMessage?: ConversationLastMessage;
+}
+
+export interface StartConversationInput {
+  userId: string;
+}
+
+export interface MessageReaction {
+  emoji?: string;
+  count?: number;
+  hasReacted?: boolean;
+  users?: string[];
+}
+
+export interface Message {
+  id: number;
+  /** @nullable */
+  conversationId?: number | null;
+  /** @nullable */
+  groupId?: number | null;
+  content: string;
+  senderId: string;
+  /** @nullable */
+  mediaUrl?: string | null;
+  /** @nullable */
+  replyToId?: number | null;
+  isDeleted?: boolean;
+  createdAt: string;
+  sender?: UserSummary;
+  reactions?: MessageReaction[];
+}
+
+export interface MessageInput {
+  content: string;
+  mediaUrl?: string;
+  replyToId?: number;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  ownerId?: string;
+  /** @nullable */
+  iconUrl?: string | null;
+  createdAt: string;
+}
+
+export interface GroupInput {
+  name: string;
+}
+
+export interface Notification {
+  id: number;
+  userId: string;
+  /** @nullable */
+  actorId?: string | null;
+  type: string;
+  /** @nullable */
+  postId?: number | null;
+  message: string;
+  isRead?: boolean;
+  actor?: UserSummary | null;
+  createdAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type StoryTextOverlay = { [key: string]: unknown } | null;
+
+export interface Story {
+  id: number;
+  authorId: string;
+  mediaUrl: string;
+  type: string;
+  /** @nullable */
+  caption?: string | null;
+  /** @nullable */
+  textOverlay?: StoryTextOverlay;
+  viewCount?: number;
+  viewed?: boolean;
+  createdAt: string;
+  expiresAt: string;
+  author?: UserSummary;
+}
+
+export interface StoryGroup {
+  user: UserSummary;
+  stories: Story[];
+  hasUnviewed: boolean;
+}
+
+export type StoryInputTextOverlay = { [key: string]: unknown };
+
+export interface StoryInput {
+  mediaUrl: string;
+  type: string;
+  caption?: string;
+  textOverlay?: StoryInputTextOverlay;
+}
+
+export interface Server {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  iconUrl?: string | null;
+  ownerId?: string;
+  memberCount?: number;
+  tags?: string[];
+  createdAt: string;
+}
+
+export interface ServerInput {
+  name: string;
+  description?: string;
+  iconUrl?: string;
+  tags?: string[];
+}
+
+export interface Channel {
+  id: number;
+  name: string;
+  type: string;
+}
+
+export interface ChannelInput {
+  name: string;
+  type?: string;
+}
+
+export type GetHomeFeed200 = {
+  posts?: Post[];
+};
+
+export type GetSavedPosts200 = {
+  posts?: Post[];
+};
+
+export type GetPostComments200 = {
+  comments?: Comment[];
+};
+
+export type GetUserPosts200 = {
+  posts?: Post[];
+};
+
+export type GetUserBadges200 = {
+  badges?: Badge[];
+};
+
+export type ListConversations200 = {
+  conversations?: Conversation[];
+};
+
+export type GetDmMessages200 = {
+  messages?: Message[];
+};
+
+export type ListGroups200 = {
+  groups?: Group[];
+};
+
+export type GetGroupMessages200 = {
+  messages?: Message[];
+};
+
+export type ListNotifications200 = {
+  notifications?: Notification[];
+};
+
+export type ListStories200 = {
+  groups?: StoryGroup[];
+};
+
+export type GetBadges200 = {
+  badges?: Badge[];
+};
+
+export type ListServers200 = {
+  servers?: Server[];
+};
+
+export type GetMyServers200 = {
+  servers?: Server[];
+};
+
+export type GetServerChannels200 = {
+  channels?: Channel[];
+};
+
+export type GetChannelMessages200 = {
+  messages?: Message[];
+};
