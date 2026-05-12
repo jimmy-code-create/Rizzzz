@@ -9,7 +9,9 @@ export type RealtimeEvent =
   | { type: "new_like"; postId: number; actorName: string }
   | { type: "new_comment"; postId: number; actorName: string }
   | { type: "new_follow"; actorName: string }
-  | { type: "typing"; conversationId: number; userId: string; name: string };
+  | { type: "typing"; conversationId: number; userId: string; name: string }
+  | { type: "incoming_call"; conversationId: number; callType: "voice" | "video"; callerId: string; callerName: string; callerAvatar: string | null }
+  | { type: "call_declined"; conversationId: number };
 
 type EventHandler = (event: RealtimeEvent) => void;
 
@@ -74,6 +76,16 @@ export function useRealtime(onEvent?: EventHandler) {
       es.addEventListener("typing", (e: MessageEvent) => {
         const data = JSON.parse(e.data) as { conversationId: number; userId: string; name: string };
         onEventRef.current?.({ type: "typing", ...data });
+      });
+
+      es.addEventListener("incoming_call", (e: MessageEvent) => {
+        const data = JSON.parse(e.data) as { conversationId: number; callType: "voice" | "video"; callerId: string; callerName: string; callerAvatar: string | null };
+        onEventRef.current?.({ type: "incoming_call", ...data });
+      });
+
+      es.addEventListener("call_declined", (e: MessageEvent) => {
+        const data = JSON.parse(e.data) as { conversationId: number };
+        onEventRef.current?.({ type: "call_declined", ...data });
       });
 
       es.addEventListener("messages_seen", (e: MessageEvent) => {

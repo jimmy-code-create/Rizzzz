@@ -1,6 +1,7 @@
 import { useListStories, useCreateStory, useViewStory } from "@workspace/api-client-react";
 import { Avatar } from "@/components/Avatar";
-import { Plus, X, ChevronLeft, ChevronRight, Loader2, Camera, Video, Image as ImageIcon } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { Plus, X, ChevronLeft, ChevronRight, Loader2, Camera, Video, Image as ImageIcon, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { StoryGroup } from "@workspace/api-client-react";
@@ -11,6 +12,7 @@ const STORY_DURATION = 5000;
 
 export function StoriesBar() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   const { data: storyGroups } = useListStories();
   const [viewing, setViewing] = useState<StoryGroup | null>(null);
   const [storyIdx, setStoryIdx] = useState(0);
@@ -18,9 +20,25 @@ export function StoriesBar() {
   const [showCreator, setShowCreator] = useState(false);
   const { playStory, playClick } = useSound();
 
+  const [deleting, setDeleting] = useState(false);
+
   const { mutate: viewStory } = useViewStory({
     mutation: { onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/stories"] }) },
   });
+
+  const deleteStory = async (storyId: number) => {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await fetch(`/api/stories/${storyId}`, { method: "DELETE", credentials: "include" });
+      qc.invalidateQueries({ queryKey: ["/api/stories"] });
+      goNext();
+    } catch {
+      // ignore
+    } finally {
+      setDeleting(false);
+    }
+  };
   const { mutate: createStory, isPending: creating } = useCreateStory({
     mutation: { onSuccess: () => { qc.invalidateQueries({ queryKey: ["/api/stories"] }); setShowCreator(false); } },
   });
@@ -190,12 +208,24 @@ export function StoriesBar() {
                   )}
                 </div>
               </div>
-              <button
-                onClick={() => setViewing(null)}
-                className="p-2 text-white/80 hover:text-white bg-black/25 hover:bg-black/40 rounded-full backdrop-blur-sm transition-all"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                {currentStory && viewing.user?.id === user?.id && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); deleteStory(currentStory.id); }}
+                    disabled={deleting}
+                    className="p-2 text-red-400 hover:text-red-300 bg-black/25 hover:bg-red-500/30 rounded-full backdrop-blur-sm transition-all disabled:opacity-50"
+                    title="Delete story"
+                  >
+                    {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  </button>
+                )}
+                <button
+                  onClick={() => setViewing(null)}
+                  className="p-2 text-white/80 hover:text-white bg-black/25 hover:bg-black/40 rounded-full backdrop-blur-sm transition-all"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Story media */}

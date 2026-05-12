@@ -34,9 +34,12 @@ import {
   Bot,
   Film,
   Trophy,
+  Phone,
+  PhoneOff,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { CreatePostModal } from "@/components/CreatePostModal";
+import { CallModal } from "@/components/CallModal";
 import { useSound, setSoundEnabled } from "@/hooks/use-sound";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRealtime } from "@/hooks/use-realtime";
@@ -182,6 +185,34 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const notifPrefKey = "rizz_notif_";
 
+  type IncomingCallBannerState = {
+    conversationId: number;
+    callType: "voice" | "video";
+    callerId: string;
+    callerName: string;
+    callerAvatar: string | null;
+    offer: { sdp: string; type: RTCSdpType; callType: "voice" | "video" } | null;
+    accepted: boolean;
+  };
+  const [incomingCall, setIncomingCall] = useState<IncomingCallBannerState | null>(null);
+
+  const handleGlobalDecline = async () => {
+    if (!incomingCall) return;
+    await fetch(`/api/calls/offer/${incomingCall.conversationId}`, { method: "DELETE", credentials: "include" });
+    setIncomingCall(null);
+  };
+
+  const handleGlobalAccept = async () => {
+    if (!incomingCall) return;
+    if (incomingCall.offer) {
+      setIncomingCall(prev => prev ? { ...prev, accepted: true } : null);
+      return;
+    }
+    const r = await fetch(`/api/calls/offer/${incomingCall.conversationId}`, { credentials: "include" });
+    const { offer } = await r.json();
+    setIncomingCall(prev => prev ? { ...prev, offer, accepted: true } : null);
+  };
+
   useRealtime((event) => {
     if (event.type === "new_notification" || event.type === "new_like" || event.type === "new_comment" || event.type === "new_follow") {
       const notifEnabled = localStorage.getItem(
@@ -202,6 +233,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
       setUnreadNotifs((n) => n + 1);
       toast({ title: "💬 New message", description: "You have a new direct message" });
       playNotification();
+    } else if (event.type === "incoming_call" && !location.startsWith("/dms")) {
+      setIncomingCall({
+        conversationId: event.conversationId,
+        callType: event.callType,
+        callerId: event.callerId,
+        callerName: event.callerName,
+        callerAvatar: event.callerAvatar,
+        offer: null,
+        accepted: false,
+      });
+      playNotification();
+      fetch(`/api/calls/offer/${event.conversationId}`, { credentials: "include" })
+        .then(r => r.json())
+        .then(({ offer }) => {
+          if (offer) setIncomingCall(prev => prev ? { ...prev, offer } : null);
+        })
+        .catch(() => {});
+    } else if (event.type === "call_declined") {
+      setIncomingCall(null);
     }
   });
 
@@ -211,6 +261,59 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden relative">
+      {/* Global incoming call modal (when not on /dms) */}
+      {incomingCall && incomingCall.accepted && incomingCall.offer && (
+        <CallModal
+          conversationId={incomingCall.conversationId}
+          otherUser={{ id: incomingCall.callerId, displayName: incomingCall.callerName, avatarUrl: incomingCall.callerAvatar }}
+          callType={incomingCall.callType}
+          mode="callee"
+          incomingOffer={{ sdp: incomingCall.offer.sdp, type: incomingCall.offer.type as RTCSdpType, callerName: incomingCall.callerName, callType: incomingCall.callType }}
+          onClose={() => setIncomingCall(null)}
+        />
+      )}
+      {/* Incoming call banner (before accepted / while loading offer) */}
+      {incomingCall && !(incomingCall.accepted && incomingCall.offer) && (
+        <div className="fixed bottom-6 right-4 z-[200] w-80 pop-in">
+          <div className="bg-card border border-card-border rounded-2xl shadow-2xl overflow-hidden"
+            style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.06)" }}>
+            {/* Gradient bar */}
+            <div className="h-1 w-full bg-gradient-to-r from-primary to-purple-500" />
+            <div className="p-4 flex items-center gap-3">
+              <div className="relative flex-shrink-0">
+                <Avatar src={incomingCall.callerAvatar} name={incomingCall.callerName} size="md" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-green-500 ring-2 ring-card flex items-center justify-center">
+                  {incomingCall.callType === "video" ? "📹" : "📞"}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-sm truncate text-foreground">{incomingCall.callerName}</p>
+                <p className="text-xs text-muted-foreground animate-pulse">
+                  {incomingCall.callType === "video" ? "Incoming video call…" : "Incoming voice call…"}
+                </p>
+              </div>
+            </div>
+            <div className="flex border-t border-border/50">
+              <button
+                onClick={handleGlobalDecline}
+                className="flex-1 py-3 flex items-center justify-center gap-2 text-red-500 hover:bg-red-500/10 transition-colors font-semibold text-sm"
+              >
+                <PhoneOff className="w-4 h-4" />
+                Decline
+              </button>
+              <div className="w-px bg-border/50" />
+              <button
+                onClick={handleGlobalAccept}
+                disabled={incomingCall.accepted}
+                className="flex-1 py-3 flex items-center justify-center gap-2 text-green-500 hover:bg-green-500/10 transition-colors font-semibold text-sm disabled:opacity-60"
+              >
+                <Phone className="w-4 h-4" />
+                {incomingCall.accepted ? "Connecting…" : "Accept"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Animated background orbs — only when Vibe Mode is on */}
       {vibeMode && (
         <div className="rizz-bg" aria-hidden>

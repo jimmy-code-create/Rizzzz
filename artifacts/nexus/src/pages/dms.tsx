@@ -10,7 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtime } from "@/hooks/use-realtime";
 import { formatRelativeTime, cn, renderWithEmojis } from "@/lib/utils";
-import { Send, ArrowLeft, MessageCircle, Loader2, Plus, Smile, X, Search, Zap, Paperclip, Users, Hash, Copy, Trash2, ShieldOff, ShieldCheck, Phone, Video, Reply, Forward, Bold, Italic, Strikethrough } from "lucide-react";
+import { Send, ArrowLeft, MessageCircle, Loader2, Plus, Smile, X, Search, Zap, Paperclip, Users, Hash, Copy, Trash2, ShieldOff, ShieldCheck, Phone, PhoneOff, Video, Reply, Forward, Bold, Italic, Strikethrough } from "lucide-react";
 import { UserProfilePopup } from "@/components/UserProfilePopup";
 import type { Conversation, Group } from "@workspace/api-client-react";
 
@@ -44,6 +44,7 @@ export default function DMsPage() {
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const [blockPending, setBlockPending] = useState(false);
   const [callState, setCallState] = useState<null | { mode: "caller" | "callee"; callType: "voice" | "video"; incomingOffer?: { sdp: string; type: RTCSdpType; callerName: string; callType: "voice" | "video" } }>(null);
+  const [callDeclined, setCallDeclined] = useState(false);
   const [otherTyping, setOtherTyping] = useState(false);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingSentRef = useRef(0);
@@ -145,6 +146,21 @@ export default function DMsPage() {
       setOtherTyping(true);
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = setTimeout(() => setOtherTyping(false), 3000);
+    } else if (event.type === "incoming_call" && event.conversationId === active?.id && !callState) {
+      setCallState({
+        mode: "callee",
+        callType: event.callType,
+        incomingOffer: undefined,
+      });
+      fetch(`/api/calls/offer/${event.conversationId}`, { credentials: "include" })
+        .then(r => r.json())
+        .then(({ offer }) => {
+          if (offer) setCallState({ mode: "callee", callType: offer.callType ?? "video", incomingOffer: offer });
+        })
+        .catch(() => {});
+    } else if (event.type === "call_declined" && active?.id === event.conversationId) {
+      setCallDeclined(true);
+      setTimeout(() => setCallDeclined(false), 3000);
     }
   });
 
@@ -323,7 +339,34 @@ export default function DMsPage() {
   const isAudioUrl = (content: string) => content.startsWith("[audio]");
   const isImageUrl = (content: string) => content.startsWith("[image]");
 
-  const renderMessageContent = (content: string) => {
+  const renderMessageContent = (content: string, senderId?: string) => {
+    if (content.startsWith("[call:")) {
+      const match = content.match(/\[call:(\w+):(\w+)\]/);
+      const callResultType = match?.[1];
+      const callTypeLabel = match?.[2];
+      const isSender = senderId === user?.id;
+      if (callResultType === "ended") {
+        return (
+          <div className="flex items-center gap-2 text-sm">
+            <Phone className="w-4 h-4 text-green-500 flex-shrink-0" />
+            <span className="text-muted-foreground font-medium">
+              Call ended {callTypeLabel === "video" ? "· Video" : "· Voice"}
+            </span>
+          </div>
+        );
+      }
+      if (callResultType === "missed") {
+        return (
+          <div className="flex items-center gap-2 text-sm">
+            <PhoneOff className="w-4 h-4 text-red-500 flex-shrink-0" />
+            <span className={isSender ? "text-muted-foreground font-medium" : "text-red-400 font-medium"}>
+              {isSender ? "No answer" : "Missed call"}
+              {callTypeLabel === "video" ? " · Video" : " · Voice"}
+            </span>
+          </div>
+        );
+      }
+    }
     if (isVideoUrl(content)) {
       const url = content.replace("[video]", "");
       return <video src={url} controls className="rounded-xl max-w-xs max-h-48 mt-1" preload="metadata" />;
@@ -363,7 +406,8 @@ export default function DMsPage() {
           callType={callState.callType}
           mode={callState.mode}
           incomingOffer={callState.incomingOffer}
-          onClose={() => setCallState(null)}
+          onClose={() => { setCallState(null); setCallDeclined(false); }}
+          callDeclined={callDeclined}
         />
       )}
 
@@ -877,7 +921,7 @@ export default function DMsPage() {
                       )}>
                         {isDeleted
                           ? <span className="text-xs">🗑 Message deleted</span>
-                          : renderMessageContent(isForwarded ? msgContent.slice(2) : msgContent)}
+                          : renderMessageContent(isForwarded ? msgContent.slice(2) : msgContent, msg.senderId ?? undefined)}
                       </div>
                       <MessageReactions
                         messageId={msg.id}

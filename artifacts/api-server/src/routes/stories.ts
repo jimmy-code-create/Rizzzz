@@ -76,4 +76,14 @@ router.get("/:storyId/viewers", requireAuth, async (req, res) => {
   res.json({ viewers });
 });
 
+router.delete("/:storyId", requireAuth, async (req, res) => {
+  const storyId = Number(req.params["storyId"]);
+  const userId = req.session!.userId!;
+  const story = await db.query.storiesTable.findFirst({ where: eq(storiesTable.id, storyId) });
+  if (!story) { res.status(404).json({ error: "Story not found" }); return; }
+  if (story.authorId !== userId) { res.status(403).json({ error: "Not your story" }); return; }
+  await db.delete(storiesTable).where(eq(storiesTable.id, storyId));
+  res.json({ ok: true });
+});
+
 export default router;
