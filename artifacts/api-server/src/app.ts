@@ -2,12 +2,11 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import session from "express-session";
-import connectPgSimple from "connect-pg-simple";
 import cookieParser from "cookie-parser";
-import pg from "pg";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 import path from "path";
+import { fileURLToPath } from "url";
 
 declare module "express-session" {
   interface SessionData {
@@ -15,27 +14,11 @@ declare module "express-session" {
   }
 }
 
-const PgStore = connectPgSimple(session);
-
-export const sessionPool = new pg.Pool({ connectionString: process.env["DATABASE_URL"] });
-
-async function ensureSessionTable() {
-  await sessionPool.query(`
-    CREATE TABLE IF NOT EXISTS session (
-      "sid" varchar NOT NULL COLLATE "default",
-      "sess" json NOT NULL,
-      "expire" timestamp(6) NOT NULL,
-      CONSTRAINT session_pkey PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE
-    ) WITH (OIDS=FALSE);
-    CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON session ("expire");
-  `);
-}
-
-ensureSessionTable().catch((err) => logger.error({ err }, "Failed to create session table"));
-
 const app: Express = express();
 
-app.set("trust proxy", 1);
+// Get __dirname equivalent for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 app.use(
   pinoHttp({
@@ -55,10 +38,6 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser(process.env["SESSION_SECRET"] ?? "rizz-secret-2024"));
 app.use(
   session({
-    store: new PgStore({
-      pool: sessionPool,
-      createTableIfMissing: false,
-    }),
     secret: process.env["SESSION_SECRET"] ?? "rizz-secret-2024",
     resave: false,
     saveUninitialized: false,
@@ -77,6 +56,16 @@ app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 const uploadsDir = path.resolve("./uploads");
 app.use("/api/uploads", express.static(uploadsDir));
 
+// API routes
 app.use("/api", router);
+
+// Serve frontend static files
+const frontendDir = path.resolve(__dirname, "../../nexus/dist");
+app.use(express.static(frontendDir));
+
+// Catch-all for SPA routing - serve index.html for any non-API route
+app.get("*", (req, res) => {
+  res.sendFile(path.join(frontendDir, "index.html"));
+});
 
 export default app;
