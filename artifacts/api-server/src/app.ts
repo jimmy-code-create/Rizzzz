@@ -2,7 +2,9 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import cookieParser from "cookie-parser";
+import pg from "pg";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 import path from "path";
@@ -13,7 +15,27 @@ declare module "express-session" {
   }
 }
 
+const PgStore = connectPgSimple(session);
+
+export const sessionPool = new pg.Pool({ connectionString: process.env["DATABASE_URL"] });
+
+async function ensureSessionTable() {
+  await sessionPool.query(`
+    CREATE TABLE IF NOT EXISTS session (
+      "sid" varchar NOT NULL COLLATE "default",
+      "sess" json NOT NULL,
+      "expire" timestamp(6) NOT NULL,
+      CONSTRAINT session_pkey PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE
+    ) WITH (OIDS=FALSE);
+    CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON session ("expire");
+  `);
+}
+
+ensureSessionTable().catch((err) => logger.error({ err }, "Failed to create session table"));
+
 const app: Express = express();
+
+app.set("trust proxy", 1);
 
 app.use(
   pinoHttp({
@@ -33,6 +55,10 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser(process.env["SESSION_SECRET"] ?? "rizz-secret-2024"));
 app.use(
   session({
+    store: new PgStore({
+      pool: sessionPool,
+      createTableIfMissing: false,
+    }),
     secret: process.env["SESSION_SECRET"] ?? "rizz-secret-2024",
     resave: false,
     saveUninitialized: false,
